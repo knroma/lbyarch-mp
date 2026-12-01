@@ -75,5 +75,10 @@ int main(int argc, char const *argv[])
 	printf("\n");
 	for(int i=0; i<n; i++) printf("%lf ", X[i]);
 
+
+	// free memory, or else my CCPROG profs will crucify me :<
+	free(X);
+	free(Y);
+	free(Z);
 	return 0;
 }
