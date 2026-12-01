@@ -13,7 +13,7 @@ section .data
     output_float db "%lf", 10, 0
     input_unsigned db "%u", 0
     prompt_get_input db "input here: ", 10, 0
-    insert_newline db "\n", 10, 0
+    insert_newline db 10, 0
 
     ; size of a qword
     size dq 8
