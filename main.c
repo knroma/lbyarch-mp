@@ -33,7 +33,7 @@ int main(int argc, char const *argv[])
 	// initialize
 	int n, numOfRuns;
 	double A;
-	float CRunTimes*, ASMRunTimes*; // stores each individual run for C and ASM
+	float *CRunTimes, *ASMRunTimes; // stores each individual run for C and ASM
 	double *X, *Y, *Z;
 
 	// =================== Input ===================
