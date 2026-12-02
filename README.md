@@ -23,7 +23,7 @@ Internally there is a variable in line `143` called 'useUserInputForVectors' whi
 
 
 ### Recorded Runtimse
-Runtimes were recorded in seconds using the 'windows.h' library implementation to record the time
+Runtimes were recorded in seconds using the 'windows.h' library implementation to record the time; all the results were checked using the C implementation as the basis
 
 Test 1: n=1000; A=6.7 (Both Successful)
 
@@ -98,3 +98,10 @@ Test 2: n=268435456 (2^28); A=2.0 (Both Successful)
 | Run 30 | 0.601594100 s | 0.415934600 s|
 | ------ | ------------- | ------------ |
 | Avg    | 0.462502383 s | 0.656942837 s|
+
+### Analysis
+Our group used 2^28 rather than the original 2^30 due to our hardware being unable to handle the larger size; both tests (n=1000) and (n=2^28) were handled by the computer as is and the output was verified both programatically as well as a small portion of the results being outputted to check visually
+
+The C imlpementation was used as the sanity check for both kernels; and the Assembly version was faster in both cases even at the higher numbers likely due to overhead that C has internally
+
+The tests only used randomized values using C's `srand()` implementation; for more consistent tests, using helper.py's input.txt would guarantee more consistency in each run which can be set by toggling `useUserInputForVectors` in `main.c` to 'true' so as to enable input for the vectors X and Y
