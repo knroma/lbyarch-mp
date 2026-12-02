@@ -33,7 +33,7 @@ nRuns = int(input("Number of runs (numOfRuns): "))
 n = int(input("Length of vector (n): "))
 # kills program if vector length (n) > 2^30
 if n > 1073741824:
-	print("Please don't, Icarus fell for a reason; don't try to find out again")
+	print("Please don't, Icarus fell for a reason; don't try to find out why again")
 else:
 	# Generating Input
 	# note that values range theoretically from -100 to 100; rounded to 2 decimal places
