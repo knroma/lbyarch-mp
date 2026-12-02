@@ -79,7 +79,7 @@ double singleCRun(size_t n, double A, double* X, double* Y, double* Z)
 
 }
 
-void printLine() {printf("====================");}
+void printLine() {printf("====================\n");}
 
 int main(int argc, char const *argv[])
 {
@@ -138,16 +138,24 @@ int main(int argc, char const *argv[])
 	// ------------------- Get A -------------------
 	printf("Input A (double): ");
 	scanf("%lf", &A);
-	// ------------------- Populate X -------------------
 
+	// switch this to use user input for X and Y
+	bool useUserInputForVectors = false;
+	// ------------------- Populate X -------------------
 	for(size_t i=0; i<n; i++){
-		X[i] = (rand() % 50) + 1;
+		if(useUserInputForVectors)
+			scanf("%lf", &X[i]);
+		else
+			X[i] = (rand() % 50) + 1;
 	}
 	
 	// ------------------- Populate Y -------------------
 
 	for(size_t i=0; i<n; i++){
-		Y[i] = (rand() % 50) + 1;
+		if(useUserInputForVectors)
+			scanf("%lf", &Y[i]);
+		else
+			Y[i] = (rand() % 50) + 1;
 	}
 
 	// =================== Run tests ===================
@@ -155,7 +163,9 @@ int main(int argc, char const *argv[])
 	bool verified = true;
 	double totalCRunTimes = 0.0, totalASMRunTimes = 0.0;
 
+	printLine();
 	printf("C                          ASM\n");
+	printLine();
 	for (int i = 0; i < numOfRuns; i++) {
 		CRunTimes[i] = singleCRun(n, A, X, Y, Z_c);
 		ASMRunTimes[i] = singleASMRun(n, A, X, Y, Z_asm);
@@ -166,11 +176,20 @@ int main(int argc, char const *argv[])
 		if (!verifyResults(n, Z_c, Z_asm)) {
 			verified = false;
 		}
-		printf("Run %d: %.9f s ----- ", i, CRunTimes[i]);
-		printf("Run %d: %.9f s\n", i, ASMRunTimes[i]);
+		printf("Run %2d: %.9f s ----- ", i+1, CRunTimes[i]);
+		printf("Run %2d: %.9f s\n", i+1, ASMRunTimes[i]);
 	}
-	printf("Average C Time: %.9f s\n", totalCRunTimes / numOfRuns);
+	printLine();
+	printf("Average C Time:   %.9f s\n", totalCRunTimes / numOfRuns);
 	printf("Average ASM Time: %.9f s\n", totalASMRunTimes / numOfRuns);
+
+	// outputs if results are correct (uses C implementation as the basis)
+	if(verified)
+		printf("Results are verified, no mistakes detected!\n");
+	else
+		printf("Mismatch detected\n!");
+
+	printLine();
 	// =================== End Program ===================
 	// free memory, or else my CCPROG profs will crucify me :<
 	free(X);
