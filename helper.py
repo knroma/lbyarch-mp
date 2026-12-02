@@ -30,6 +30,9 @@ else:
 print()
 print("=" * 30)
 nRuns = int(input("Number of runs (numOfRuns): "))
+# limit nRuns to be between 1-30 because I'm not Satan and don't want cook my laptop
+nRuns = min(1, nRuns)
+nRuns = max(30, nRuns)
 n = int(input("Length of vector (n): "))
 # kills program if vector length (n) > 2^30
 if n > 1073741824:
