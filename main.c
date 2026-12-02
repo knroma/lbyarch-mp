@@ -95,7 +95,7 @@ int main(int argc, char const *argv[])
 	printf("Input the vector length (n): ");
 	scanf("%zu", &n);
 	// end program if invalid input
-	if(n == 0 || n>MAX2_20) {
+	if(n == 0 || n>MAX2_29) {
 		printf("Invalid input");
 		return 0;
 	// valid input; allocate memory for le vectors
@@ -155,19 +155,22 @@ int main(int argc, char const *argv[])
 	bool verified = true;
 	double totalCRunTimes = 0.0, totalASMRunTimes = 0.0;
 
+	printf("C                          ASM\n");
 	for (int i = 0; i < numOfRuns; i++) {
 		CRunTimes[i] = singleCRun(n, A, X, Y, Z_c);
-		// ASMRunTimes[i] = singleASMRun(n, A, X, Y, Z_asm);
+		ASMRunTimes[i] = singleASMRun(n, A, X, Y, Z_asm);
 
 		totalCRunTimes += CRunTimes[i];
-		// totalASMRunTimes += ASMRunTimes[i];
+		totalASMRunTimes += ASMRunTimes[i];
 
-		//if (!verifyResults(n, Z_c, Z_asm)) {
-		//	verified = false;
-		//}
-		printf("Run %d: %.9f s\n", i, CRunTimes[i]);
+		if (!verifyResults(n, Z_c, Z_asm)) {
+			verified = false;
+		}
+		printf("Run %d: %.9f s ----- ", i, CRunTimes[i]);
+		printf("Run %d: %.9f s\n", i, ASMRunTimes[i]);
 	}
 	printf("Average C Time: %.9f s\n", totalCRunTimes / numOfRuns);
+	printf("Average ASM Time: %.9f s\n", totalASMRunTimes / numOfRuns);
 	// =================== End Program ===================
 	// free memory, or else my CCPROG profs will crucify me :<
 	free(X);
