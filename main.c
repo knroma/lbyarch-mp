@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <limits.h>
 #include <stdlib.h>
+#include <stdbool.h>
+#include <math.h>
+#include <windows.h>
 
 #define MAX2_30 1073741824 	// 2^30 
 #define MAX2_29 536870912 	// 2^29
@@ -9,6 +12,16 @@
 #define MAX2_20 1048576 	// 2^20
 
 #define MAX_RUNS 30
+
+// for the assmebly
+extern void daxpy_asm(size_t n, double A, double* X, double* Y, double* Z);
+
+// c func of daxpy
+void daxpy_c(size_t n, double A, double* X, double* Y, double* Z) {
+    for (size_t i = 0; i < n; i++) {
+        Z[i] = A * X[i] + Y[i];
+    }
+}
 
 
 // helper functions
