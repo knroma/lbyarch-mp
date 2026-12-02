@@ -165,7 +165,6 @@ int main(int argc, char const *argv[])
 
 	printLine();
 	printf("C                          ASM\n");
-	printLine();
 	for (int i = 0; i < numOfRuns; i++) {
 		CRunTimes[i] = singleCRun(n, A, X, Y, Z_c);
 		ASMRunTimes[i] = singleASMRun(n, A, X, Y, Z_asm);
@@ -182,7 +181,16 @@ int main(int argc, char const *argv[])
 	printLine();
 	printf("Average C Time:   %.9f s\n", totalCRunTimes / numOfRuns);
 	printf("Average ASM Time: %.9f s\n", totalASMRunTimes / numOfRuns);
+	printLine();
+	printf("\n\n");
 
+	printf("First 10 values of Z\n");
+	printLine();
+	printf("\tC                       ASM\n");
+	for(int x=0; x<10; x++)
+		printf("Z[%0.2d]: %8.2f ----- %8.2f\n", x+1, Z_c[x], Z_asm[x]);
+	printLine();
+	
 	// outputs if results are correct (uses C implementation as the basis)
 	if(verified)
 		printf("Results are verified, no mistakes detected!\n");
