@@ -33,6 +33,7 @@ bool verifyResults()
 // uses the assembly implementation
 double singleASMRun(size_t n, double A, double* X, double* Y, double* Z)
 {
+	printf("\nStarting ASM run\n");
 	// reset Z so running the calculation after another run won't lead to the correct results being present in advanced
 	for(size_t i=0; i<n; i++) Z[i]=0;
 
@@ -49,7 +50,8 @@ double singleASMRun(size_t n, double A, double* X, double* Y, double* Z)
 	// calculate run time
 	QueryPerformanceCounter(&end);
 	double runTime = (double) (end.QuadPart - start.QuadPart) / frequency.QuadPart;
-	return runTime
+	printf("\nFinishing ASM run\n");
+	return runTime;
 }
 
 // singleCRun() returns the time it took to calculate results
@@ -71,7 +73,8 @@ double singleCRun(size_t n, double A, double* X, double* Y, double* Z)
 	// calculate run time
 	QueryPerformanceCounter(&end);
 	double runTime = (double) (end.QuadPart - start.QuadPart) / frequency.QuadPart;
-	return runTime
+	return runTime;
+}
 
 
 void printLine() {printf("====================");}
@@ -88,9 +91,9 @@ int main(int argc, char const *argv[])
 	// =================== Input ===================
 	// get input of n
 	printf("Input the vector length (n): ");
-	scanf("%d", &n);
+	scanf("%zu", &n);
 	// end program if invalid input
-	if(n <= 0 || n>MAX2_20) {
+	if(n == 0 || n>MAX2_20) {
 		printf("Invalid input");
 		return 0;
 	// valid input; allocate memory for le vectors
@@ -98,6 +101,16 @@ int main(int argc, char const *argv[])
 		X = (double*)malloc(n * sizeof(double));
 		Y = (double*)malloc(n * sizeof(double));
 		Z = (double*)malloc(n * sizeof(double));
+
+		if (X==NULL || Y==NULL || Z==NULL){
+			printf("Memory allocation failed!\n");
+
+			free(X);
+			free(Y);
+			free(Z);
+
+			return 1;
+		}
 	}
 
 	// get how many runs should be ran
@@ -117,7 +130,6 @@ int main(int argc, char const *argv[])
 	// ------------------- Get A -------------------
 	printf("Input A (double): ");
 	scanf("%lf", &A);
-	printf("\nThis is A: %lf\n", A);
 	// ------------------- Populate X -------------------
 	for(size_t i=0; i<n; i++){
 		scanf("%lf", &X[i]);
@@ -127,12 +139,21 @@ int main(int argc, char const *argv[])
 		scanf("%lf", &Y[i]);
 	}
 
-	// output X and Y for DEBUG
+	// output X, Y, Z for DEBUG
 	printLine();
+	printf("\nThis is A: %lf\n", A);
 	printf("\n");
-	for(size_t i=0; i<n; i++) printf("%lf ", X[i]);
+	for(size_t i=0; i<n; i++) printf("%l\n", X[i]);
 	printf("\n");
-	for(size_t i=0; i<n; i++) printf("%lf ", Y[i]);
+	for(size_t i=0; i<n; i++) printf("%lf\n", Y[i]);
+
+	double runTime = singleASMRun(n, A, X, Y, Z);
+
+	printf("Runtime is: %lf\n", runTime);
+	printf("RESULTS (Z):\n");
+	printLine();
+	for(size_t i=0; i<n; i++) printf("%lf\n", Z[i]);
+	printLine();
 
 	// =================== Run tests ===================
 
@@ -142,5 +163,7 @@ int main(int argc, char const *argv[])
 	free(X);
 	free(Y);
 	free(Z);
+	free(CRunTimes);
+	free(ASMRunTimes);
 	return 0;
 }
