@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <windows.h>
+#include <time.h>
 
 #define MAX2_30 1073741824 	// 2^30 
 #define MAX2_29 536870912 	// 2^29
@@ -11,8 +12,9 @@
 
 #define MAX_RUNS 30
 
-// for the assembly
-extern void daxpy_asm(size_t n, double A, double* X, double* Y, double* Z);
+// Kernel Calls
+// for the assmebly
+// extern void daxpy_asm(size_t n, double A, double* X, double* Y, double* Z);
 
 // c func of daxpy
 void daxpy_c(size_t n, double A, double* X, double* Y, double* Z) {
@@ -20,7 +22,6 @@ void daxpy_c(size_t n, double A, double* X, double* Y, double* Z) {
         Z[i] = A * X[i] + Y[i];
     }
 }
-
 
 // helper functions
 // verifyResults() returns whether the calculation is accurate (do NOT use the output.txt file to verify; just use it as reference)
@@ -39,28 +40,44 @@ bool verifyResults(size_t n, double* Z_c, double* Z_asm)
 
 // singleASMRun() returns the time it took to calculate results
 // uses the assembly implementation
+/*
 double singleASMRun(size_t n, double A, double* X, double* Y, double* Z)
 {
+	// reset Z so running the calculation after another run won't lead to the correct results being present in advanced
+	for(size_t i=0; i<n; i++) Z[i]=0;
+
+	// used for getting the run time
 	LARGE_INTEGER freq, start, end;
 	QueryPerformanceFrequency(&freq);
 	QueryPerformanceCounter(&start);
+
+	// ASM call
 	daxpy_asm(n, A, X, Y, Z);
+
+	// calculate run time
 	QueryPerformanceCounter(&end);
-	double time = (double)(end.QuadPart - start.QuadPart) / freq.QuadPart;
-	return time;
+	double runTime = (double)(end.QuadPart - start.QuadPart) / freq.QuadPart;
+	return runTime;
 }
+*/
 
 // singleCRun() returns the time it took to calculate results
 // uses the C implementation
 double singleCRun(size_t n, double A, double* X, double* Y, double* Z)
 {
+	// reset Z so running the calculation after another run won't lead to the correct results being present in advanced
+	for(size_t i=0; i<n; i++) Z[i]=0;
+
+	// used for getting the run time
 	LARGE_INTEGER freq, start, end;
 	QueryPerformanceFrequency(&freq);
 	QueryPerformanceCounter(&start);
+
 	daxpy_c(n, A, X, Y, Z);
+
 	QueryPerformanceCounter(&end);
-	double time = (double)(end.QuadPart - start.QuadPart) / freq.QuadPart;
-	return time;
+	double runTime = (double)(end.QuadPart - start.QuadPart) / freq.QuadPart;
+	return runTime;
 
 }
 
@@ -69,7 +86,8 @@ void printLine() {printf("====================");}
 int main(int argc, char const *argv[])
 {
 	// initialize
-	int n, numOfRuns;
+	int numOfRuns;
+	size_t n;
 	double A;
 	double *CRunTimes, *ASMRunTimes; // stores each individual run for C and ASM
 	double *X, *Y, *Z_c, *Z_asm;
@@ -77,10 +95,10 @@ int main(int argc, char const *argv[])
 	// =================== Input ===================
 	// get input of n
 	printf("Input the vector length (n): ");
-	scanf("%d", &n);
+	scanf("%zu", &n);
 
 	// end program if invalid input
-	if(n <= 0 || n>MAX2_20) {
+	if(n <= 0 || n>MAX2_30) {
 		printf("Invalid input");
 		return 0;
 
@@ -108,35 +126,57 @@ int main(int argc, char const *argv[])
 	}
 
 	// =================== Populate A and Vectors ===================
+
+	srand((double)time(NULL));
 	// ------------------- Get A -------------------
 
-	printf("Input A (double): ");
-	scanf("%lf", &A);
-	printf("\nThis is A: %lf\n", A);
+	A = 2.0;
 
 	// ------------------- Populate X -------------------
 
-	for(int i=0; i<n; i++){
-		scanf("%lf", &X[i]);
+	for(size_t i=0; i<n; i++){
+		X[i] = (rand() % 50) + 1;
 	}
 	
 	// ------------------- Populate Y -------------------
 
-	for(int i=0; i<n; i++){
-		scanf("%lf", &Y[i]);
+	for(size_t i=0; i<n; i++){
+		Y[i] = (rand() % 50) + 1;
 	}
 
-	printLine();
-	printf("\n");
-	for(int i=0; i<n; i++) printf("%lf ", X[i]);
-	printf("\n");
-	for(int i=0; i<n; i++) printf("%lf ", Y[i]);
+	// output X and Y for DEBUG
+	// printLine();
+	// printf("\n");
+	// for(size_t i=0; i<n; i++) printf("%lf ", X[i]);
+	// printf("\n");
+	// for(size_t i=0; i<n; i++) printf("%lf ", Y[i]);
 
+	// =================== Run tests ===================
 
+	bool verified = true;
+	double totalCRunTimes = 0.0, totalASMRunTimes = 0.0;
+
+	for (int i = 0; i < numOfRuns; i++) {
+		CRunTimes[i] = singleCRun(n, A, X, Y, Z_c);
+		// ASMRunTimes[i] = singleASMRun(n, A, X, Y, Z_asm);
+
+		totalCRunTimes += CRunTimes[i];
+		// totalASMRunTimes += ASMRunTimes[i];
+
+		//if (!verifyResults(n, Z_c, Z_asm)) {
+		//	verified = false;
+		//}
+		printf("Run %d: %.9f s\n", i, CRunTimes[i]);
+	}
+	printf("Average C Time: %.9f s\n", totalCRunTimes / numOfRuns);
+	// =================== End Program ===================
 	// free memory, or else my CCPROG profs will crucify me :<
 	free(X);
 	free(Y);
 	free(Z_c);
 	free(Z_asm);
+	free(CRunTimes);
+	free(ASMRunTimes);
+
 	return 0;
 }
